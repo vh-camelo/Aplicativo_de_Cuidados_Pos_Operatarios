@@ -2,22 +2,24 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import {
   Heart,
-  Activity,
-  AlertTriangle,
-  CheckSquare,
-  Phone,
-  FileText,
-  LogOut,
-  User,
+  ArrowRight,
+  CalendarCheck,
   Pencil,
-  Pill,
   FileDown,
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import jsPDF from "jspdf";
+import bandeide from "../components/assets/icone_bandeide.svg"
+import checklist from "../components/assets/checklist.svg"
+import controleDor from "../components/assets/controle_da_dor.svg"
+import alerta from "../components/assets/sinais_de_alerta_vermelho.svg"
+import contato from "../components/assets/contatos_emergencia_sos.svg"
+import { SpeakButton } from "../components/ui/SpeakButton";
+
 
 interface PatientInfo {
   nome: string;
@@ -68,9 +70,18 @@ function formatarData(data: string): string {
 export function MainMenu() {
   const navigate = useNavigate();
   const profileId = localStorage.getItem("active_profile") || "";
+  const hasActiveProfile = (() => {
+    try {
+      const profiles = JSON.parse(localStorage.getItem("profiles") || "[]");
+      return Boolean(profileId) && Array.isArray(profiles) &&
+        profiles.some((p: { id: string } | null) => p?.id === profileId);
+    } catch {
+      return false;
+    }
+  })();
 
   const [patientInfo, setPatientInfo] = useState<PatientInfo>(() => {
-    const saved = localStorage.getItem(`${profileId}_patient_info`);
+    const saved = hasActiveProfile ? localStorage.getItem(`${profileId}_patient_info`) : null;
     return saved ? JSON.parse(saved) : {
       nome: "Paciente",
       dataCirurgia: "",
@@ -92,8 +103,12 @@ export function MainMenu() {
   });
 
   useEffect(() => {
+    if (!hasActiveProfile) {
+      navigate("/", { replace: true });
+      return;
+    }
     localStorage.setItem(`${profileId}_patient_info`, JSON.stringify(patientInfo));
-  }, [patientInfo]);
+  }, [patientInfo, profileId, hasActiveProfile, navigate]);
 
   const handleOpenEdit = () => {
     setEditForm({
@@ -107,6 +122,7 @@ export function MainMenu() {
   };
 
   const handleSaveEdit = () => {
+    if (!hasActiveProfile) return;
     setPatientInfo(editForm);
     const savedProfiles = localStorage.getItem("profiles");
     if (savedProfiles) {
@@ -120,23 +136,20 @@ export function MainMenu() {
   };
 
   const handleFinishTreatment = () => {
-    localStorage.removeItem(`${profileId}_patient_info`);
-    localStorage.removeItem(`${profileId}_pain_records`);
-    localStorage.removeItem(`${profileId}_checklist_items`);
-    localStorage.removeItem(`${profileId}_checklist_day`);
-    localStorage.removeItem(`${profileId}_emergency_contacts`);
-    localStorage.removeItem(`${profileId}_medications`);
-    localStorage.removeItem(`${profileId}_alert_records`);
+    if (!hasActiveProfile) return;
 
-    const savedProfiles = localStorage.getItem("profiles");
-    if (savedProfiles) {
-      const profiles = JSON.parse(savedProfiles);
-      const updated = profiles.filter((p: { id: string }) => p.id !== profileId);
-      localStorage.setItem("profiles", JSON.stringify(updated));
-    }
+    // Exclui somente os dados do paciente atual.
+    const profiles = JSON.parse(localStorage.getItem("profiles") || "[]");
+    const updated = profiles.filter((p: { id: string }) => p.id !== profileId);
+    const keys = Object.keys(localStorage).filter((key) =>
+      key.startsWith(`${profileId}_`)
+    );
+    keys.forEach((key) => localStorage.removeItem(key));
 
+    localStorage.setItem("profiles", JSON.stringify(updated));
     localStorage.removeItem("active_profile");
-    navigate("/");
+    // O Login decide entre cadastro novo e um perfil antigo preservado.
+    navigate("/", { replace: true });
   };
 
   const handleGenerateReport = () => {
@@ -267,147 +280,372 @@ export function MainMenu() {
 
   const diasRecuperacao = calcularDiasRecuperacao(patientInfo.dataCirurgia);
 
+
   const menuItems = [
     {
-      title: "Cuidados Pós-Operatórios",
+      title: "Cuidados pós-operatórios",
       description: "Instruções e recomendações",
-      icon: FileText,
+      icon: bandeide,
       path: "/cuidados",
-      color: "bg-blue-500",
+      iconColor: "text-[#065F46]",
+      iconBg: "bg-[#DDF2E9]",
     },
     {
-      title: "Meus Medicamentos",
-      description: "Gerencie seus medicamentos",
-      icon: Pill,
-      path: "/medicamentos",
-      color: "bg-teal-500",
-    },
-    {
-      title: "Controle da Dor",
-      description: "Registre e monitore sua dor",
-      icon: Activity,
-      path: "/dor",
-      color: "bg-purple-500",
-    },
-    {
-      title: "Sinais de Alerta",
-      description: "Saiba quando procurar ajuda",
-      icon: AlertTriangle,
-      path: "/alertas",
-      color: "bg-red-500",
-    },
-    {
-      title: "Checklist Diário",
-      description: "Acompanhe sua recuperação",
-      icon: CheckSquare,
+      title: "Checklist diário",
+      description: "Registre suas atividades",
+      icon: checklist,
       path: "/checklist",
-      color: "bg-green-500",
+      iconColor: "text-[#0D9488]",
+      iconBg: "bg-[#CCFBF1]",
     },
     {
-      title: "Contato de Emergência",
-      description: "Números importantes",
-      icon: Phone,
+      title: "Controle da dor",
+      description: "Registre e monitore sua dor",
+      icon: controleDor,
+      path: "/dor",
+      iconColor: "text-[#B54C38]",
+      iconBg: "bg-[#FDE7DF]",
+    },
+    {
+      title: "Sinais de alerta",
+      description: "Saiba quando procurar ajuda",
+      icon: alerta,
+      path: "/alertas",
+      iconColor: "text-[#B91C1C]",
+      iconBg: "bg-[#FEE2E2]",
+    },
+    {
+      title: "Contato de emergência",
+      description: "Acesse os números importantes",
+      icon: contato,
       path: "/emergencia",
-      color: "bg-orange-500",
+      iconColor: "text-[#B91C1C]",
+      iconBg: "bg-[#FEE2E2]",
+      fullWidth: true,
+      emergency: true,
     },
   ];
 
+
+  if (!hasActiveProfile) return null;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-[#F5F8F6]">
 
       {/* Header */}
-      <div className="bg-white shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-              <Heart className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="font-semibold">Cuidados Pós-Operatórios</h1>
-              <p className="text-sm text-gray-500">Bem-vindo de volta</p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/")}
-            className="text-gray-500"
+      <div>
+        {/* Header — Orgânico Premium */}
+        <header className="relative isolate overflow-hidden bg-gradient-to-br from-[#043D30] to-[#065F46] rounded-b-[32px]">
+
+          {/* Formas orgânicas decorativas */}
+          <div
+            className="absolute inset-0 pointer-events-none overflow-hidden"
+            aria-hidden="true"
           >
-            <LogOut className="w-5 h-5" />
-          </Button>
-        </div>
-      </div>
+            <svg
+              className="absolute bottom-0 right-0 w-full h-full"
+              viewBox="0 0 390 220"
+              preserveAspectRatio="none"
+              fill="none"
+            >
+              {/* Primeira camada */}
+              <path
+                d="M390 15C275 45 320 140 95 220H390V15Z"
+                fill="#0D9488"
+                fillOpacity="0.40"
+              />
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
+              {/* Segunda camada */}
+              <path
+                d="M390 95C290 90 295 175 205 220H390V95Z"
+                fill="#14B8A6"
+                fillOpacity="0.20"
+              />
+            </svg>
+          </div>
 
-        {/* Patient Info Card */}
-        <Card className="mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-0">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                  <User className="w-8 h-8" />
+          {/* Conteúdo do cabeçalho */}
+          <div className="relative z-10 max-w-4xl mx-auto px-5 pt-6 pb-10">
+
+            {/* Identidade visual */}
+            <div className="flex items-center justify-between gap-4">
+
+              {/* Logotipo */}
+              <div className="flex items-center gap-3 min-w-0">
+
+                {/* Símbolo da marca */}
+                <div className="w-12 h-12 shrink-0 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                  <Heart
+                    className="w-6 h-6 text-white"
+                    strokeWidth={1.8}
+                  />
                 </div>
+
+                {/* Nome e slogan */}
                 <div>
-                  <h2 className="text-xl font-semibold">{patientInfo.nome}</h2>
-                  <p className="text-blue-100">
-                    Cirurgia realizada em: {formatarData(patientInfo.dataCirurgia)}
-                  </p>
-                  <p className="text-blue-100">
-                    {diasRecuperacao > 0
-                      ? `Dia ${diasRecuperacao} de recuperação`
-                      : "Data da cirurgia não informada"}
-                  </p>
+                  <h1 className="text-2xl font-bold tracking-tight leading-tight text-white">
+                    Cuida
+                    <span className="text-[#99E8D5]">Pós</span>
+                  </h1>
                 </div>
+
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleOpenEdit}
-                className="text-white hover:bg-white/20"
-              >
-                <Pencil className="w-5 h-5" />
-              </Button>
+
             </div>
-          </CardContent>
-        </Card>
+
+            {/* Boas-vindas */}
+            <div className="mt-8">
+
+              <h2 className="text-[28px] sm:text-3xl font-bold tracking-tight leading-tight text-white">
+                Olá, {patientInfo.nome}!
+              </h2>
+
+              {/* Detalhe em coral */}
+              <div className="mt-4 w-8 h-1 rounded-full bg-[#F47765]" />
+
+            </div>
+
+          </div>
+        </header>
+        <div className="relative z-20 max-w-4xl mx-auto px-5 -mt-7">
+
+          <Card className="mb-6 rounded-[20px] bg-white border border-[#E2EBE6] shadow-[0_4px_20px_rgba(6,95,70,0.08)]">
+
+            <CardContent className="p-4">
+
+              {/* Informações da recuperação */}
+              <div className="flex items-center gap-3">
+
+                {/* Ícone */}
+                <div className="w-14 h-14 shrink-0 rounded-2xl bg-[#DDF2E9] flex items-center justify-center">
+                  <CalendarCheck
+                    className="w-7 h-7 text-[#065F46]"
+                    strokeWidth={1.8}
+                  />
+                </div>
+
+                {/* Textos */}
+                <div className="flex-1 min-w-0">
+
+                  <h2 className="text-base font-semibold text-[#12332C]">
+                    Sua recuperação
+                  </h2>
+
+                  {diasRecuperacao > 0 ? (
+                    <>
+                      <p className="mt-1 text-2xl font-bold tracking-tight text-[#065F46]">
+                        {diasRecuperacao}º dia
+                      </p>
+
+                      <p className="text-sm text-[#64748B]">
+                        De pós-operatório
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-sm leading-relaxed text-[#64748B]">
+                      Data da cirurgia não informada
+                    </p>
+                  )}
+
+                </div>
+
+                {/* Edição quando a data já estiver informada */}
+                {diasRecuperacao > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleOpenEdit}
+                    aria-label="Editar data da cirurgia"
+                    className="w-12 h-12 shrink-0 rounded-xl bg-[#F0F7F3] text-[#065F46] hover:bg-[#DDF2E9] hover:text-[#065F46]"
+                  >
+                    <Pencil
+                      className="w-5 h-5"
+                      strokeWidth={1.8}
+                    />
+                  </Button>
+                )}
+
+              </div>
+
+              {/* Botão principal quando não houver data */}
+              {diasRecuperacao <= 0 && (
+                <Button
+                  onClick={handleOpenEdit}
+                  className="relative mt-4 w-full h-12 rounded-xl bg-[#047857] hover:bg-[#065F46] text-white text-sm font-semibold transition-colors duration-200"
+                >
+                  <span className="px-6">
+                    Informar data da cirurgia
+                  </span>
+
+                  <ArrowRight
+                    className="absolute right-4 w-5 h-5"
+                    strokeWidth={1.8}
+                  />
+                </Button>
+              )}
+
+            </CardContent>
+
+          </Card>
+
+        </div>
 
         {/* Menu Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card
-                key={item.path}
-                className="cursor-pointer hover:shadow-lg transition-shadow"
-                onClick={() => navigate(item.path)}
-              >
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
-                    <div className={`${item.color} w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold mb-1">{item.title}</h3>
-                      <p className="text-sm text-gray-500">{item.description}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <section className="max-w-4xl mx-auto px-5 pb-1">
 
+          {/* Título da seção */}
+          <div className="mb-5">
+
+
+            <p className="mt-1 text-sm text-[#64748B]">
+              Orientações para o seu pós-operatório:
+            </p>
+
+          </div>
+
+          {/* Menu Grid */}
+          <div className="grid grid-cols-2 gap-3">
+
+            {menuItems.map((item) => {
+
+
+              return (
+                <Card
+                  key={item.path}
+                  className={`
+            group relative overflow-hidden
+            rounded-2xl border
+            transition-all duration-200
+            shadow-[0_2px_8px_rgba(6,95,70,0.04)]
+            hover:shadow-[0_4px_16px_rgba(6,95,70,0.10)]
+            ${item.fullWidth ? "col-span-2" : ""}
+            ${item.emergency
+                      ? "bg-[#FFF5F3] border-[#F3D7D2]"
+                      : "bg-white border-[#E2EBE6] hover:border-[#B8DCCE]"
+                    }
+          `}
+                >
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(item.path)}
+                    className="
+              block w-full h-full text-left
+              rounded-2xl
+              active:scale-[0.98]
+              transition-transform duration-200
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-inset
+              focus-visible:ring-[#065F46]
+            "
+                  >
+
+                    <CardContent
+                      className={`
+                p-4 h-full
+                ${item.fullWidth
+                          ? "flex items-center gap-3"
+                          : "flex flex-col items-center text-center gap-3 min-h-[156px]"
+                        }
+              `}
+                    >
+
+                      {/* Área do ícone */}
+                      <div
+                        className={`
+                  flex items-start
+                  ${item.fullWidth
+                            ? "shrink-0"
+                            : "w-full justify-center"
+                          }
+                `}
+                      >
+
+                        <div
+                          className={`
+                    ${item.iconBg}
+                    w-[80px] h-[80px]
+                    rounded-[14px]
+                    flex items-center justify-center
+                    shrink-0
+                  `}
+                        >
+                          <img src={item.icon}
+                            className="w-15 h-15 object-contain"
+                          />
+                        </div>
+
+                        {/* Seta dos cards menores */}
+                        {!item.fullWidth && (
+                          <ChevronRight
+                            className="
+                      w-4 h-4 text-slate-400
+                      group-hover:text-[#065F46]
+                      group-hover:translate-x-0.5
+                      transition-all duration-200
+                      absolute top-4 right-4
+                    "
+                          />
+                          
+                        )}
+
+                      </div>
+
+                      {/* Informações da funcionalidade */}
+                      <div className="flex-1 min-w-0">
+
+                        <h3
+                          className={`
+                    text-sm sm:text-base
+                    font-semibold leading-snug
+                    ${item.emergency
+                              ? "text-[#991B1B]"
+                              : "text-[#12332C]"
+                            }
+                  `}
+                        >
+                          {item.title}
+                        </h3>
+
+                      </div>
+
+                      {/* Seta do card horizontal */}
+                      {item.fullWidth && (
+                        <ChevronRight
+                          className={`
+                    w-5 h-5 shrink-0
+                    ${item.emergency
+                              ? "text-[#B91C1C]"
+                              : "text-slate-400"
+                            }
+                    group-hover:translate-x-1
+                    transition-transform duration-200
+                  `}
+                        />
+                      )}
+
+                    <SpeakButton text={item.title} />
+                    </CardContent>
+
+                  </button>
+
+                </Card>
+              );
+            })}
+
+          </div>
+
+        </section>
         {/* Botão Enviar Relatório */}
         <Card
-          className="mt-6 cursor-pointer border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
+          className="mt-4 mx-5 cursor-pointer border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-colors"
           onClick={handleGenerateReport}
         >
           <CardContent className="py-4">
             <div className="flex items-center justify-center gap-2">
-              <FileDown className="w-5 h-5 text-blue-500" />
-              <p className="text-center text-blue-600 font-medium">
+              <FileDown className="w-5 h-5 text-emerald-700" />
+              <p className="text-center text-emerald-700 font-medium">
                 Enviar Relatório
               </p>
             </div>
@@ -481,7 +719,7 @@ export function MainMenu() {
             <h2 className="text-lg font-semibold">Finalizar Tratamento</h2>
             <p className="text-sm text-gray-500">Seu tratamento já encerrou?</p>
             <p className="text-sm text-gray-500">
-              Ao confirmar, todos os seus dados serão apagados e o app voltará
+              Ao confirmar, todos os dados deste perfil serão apagados e o app voltará
               ao início. Essa ação não pode ser desfeita.
             </p>
             <div className="flex gap-2 justify-end pt-2">
@@ -495,6 +733,8 @@ export function MainMenu() {
           </div>
         </div>
       )}
+
+
 
     </div>
   );

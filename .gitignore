@@ -1,0 +1,33 @@
+
+# Dependências
+node_modules/
+
+# Compilação
+dist/
+dist-ssr/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel/
+
+# Arquivos temporários
+*.log
+*.local
+
+# Capturas de tela
+capturas-cuidapos/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Configurações locais do VS Code
+.vscode/

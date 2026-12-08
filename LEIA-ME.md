@@ -1,0 +1,6 @@
+# CuidaPós — limpeza e capturas
+
+Faça backup antes de editar. Substitua vite.config.ts e ATTRIBUTIONS.md pelos arquivos fornecidos. Na raiz execute `npm pkg set name=cuidapos` e `npm install --package-lock-only` para atualizar os nomes. Exclua src/app/components/figma (ImageWithFallback não tem importações no src). Substitua README.md pela documentação atual; corrija nela a rota /exercicios, confirmada em src/app/routes.tsx. guidelines/Guidelines.md é um modelo opcional. Preserve licenças e histórico Git; o commit original ainda contém referências. Não exclua bibliotecas genéricas apenas por terem vindo do modelo inicial.
+
+## Capturas
+Copie capturar-paginas.mjs para a raiz. Execute `npm install -D playwright` e `npx playwright install chromium`. Em um terminal execute `npm run dev`; em outro, `node capturar-paginas.mjs`. Se a porta for diferente, ajuste APP_URL ou a constante base. As imagens ficam em capturas-cuidapos. São 11 capturas de 9 páginas, incluindo duas etapas de cadastro e dois estados do login. Dados fictícios em contexto isolado, sem alterar o perfil do navegador pessoal. O script foi conferido estaticamente, mas não executado contra o aplicativo devido à incompatibilidade das dependências Windows/Linux e indisponibilidade do registro npm.

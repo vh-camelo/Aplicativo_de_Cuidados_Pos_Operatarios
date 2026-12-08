@@ -1,26 +1,46 @@
-import { useNavigate } from "react-router";
-import { ArrowLeft, PersonStanding, Droplets, Thermometer, Bandage, Play } from "lucide-react";
-import { Button } from "../components/ui/button";
+import {
+  Wind,
+  Footprints,
+  Droplets,
+  Thermometer,
+  Bandage,
+  CirclePlay,
+  HeartHandshake,
+  CircleCheck,
+  ClipboardList,
+  Heart,
+} from "lucide-react";
+
 import { Card, CardContent } from "../components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../components/ui/accordion";
+
+import { PageHeader } from "../components/ui/PageHeader";
+import { SpeakButton } from "../components/ui/SpeakButton";
 
 export function PostOperativeCare() {
-  const navigate = useNavigate();
 
   const careInstructions = [
     {
-      icon: PersonStanding,
-      title: "Exercicios respiratórios",
-      color: "text-blue-600",
+      icon: Wind,
+      title: "Exercícios respiratórios",
+      description: "Orientações de respiração",
+      color: "text-[#0F766E]",
+      iconBg: "bg-[#CCFBF1]",
       video: "/videos/video_curativo_1.mp4",
-      items: [
-        "",
-      ],
+      items: [],
     },
     {
       icon: Bandage,
-      title: "Cuidados com o Curativo",
-      color: "text-green-600",
+      title: "Cuidados com o curativo",
+      description: "Cuidados com a ferida cirúrgica",
+      color: "text-[#065F46]",
+      iconBg: "bg-[#DDF2E9]",
       video: "/videos/video_curativo_1.mp4",
       items: [
         "Mantenha o curativo limpo e seco",
@@ -30,125 +50,299 @@ export function PostOperativeCare() {
       ],
     },
     {
-      icon: PersonStanding,
-      title: "Mobilidade",
-      color: "text-orange-600",
-      video: "/videos/video_curativo_1.mp4",
-      items: [
-        "Respeite o conforto: Movimentar-se é vital, mas nunca deve causar dor aguda",
-        "Uso de suportes: Se necessário, utilize equipamentos ortopédicos",
-        "Levantar da cama: Nunca levante de forma abrupta. Sente-se na beira da cama, respire fundo e só depois fique em pé com ajuda",
-      ],
-    },
-    {
       icon: Droplets,
-      title: "Cuidados com ostomias e drenos",
-      color: "text-cyan-600",
+      title: "Mobilização",
+      description: "Orientações específicas de mobilização",
+      color: "text-[#0F766E]",
+      iconBg: "bg-[#CCFBF1]",
       video: "/videos/video_curativo_1.mp4",
-      items: [
-        "",
-      ],
-    },
-    {
-      icon: Thermometer,
-      title: "Monitoramento",
-      color: "text-red-600",
-      video: null,
-      items: [
-        "Monitore sua temperatura diariamente",
-        "Observe a cicatrização da ferida",
-        "Registre qualquer sintoma novo ou preocupante",
-        "Compareça às consultas de retorno",
-      ],
+      items: [],
     },
   ];
 
+  // Quantidade de categorias com vídeos
+  const videoCount = careInstructions.filter(
+    (section) => section.video
+  ).length;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/menu")}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="font-semibold text-lg">Cuidados Pós-Operatórios</h1>
-        </div>
-      </div>
+    <div className="min-h-screen bg-[#F5F8F6]">
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="pt-6">
-            <p className="text-sm text-blue-900">
-              Siga estas orientações cuidadosamente para garantir uma recuperação
-              tranquila e eficaz. Em caso de dúvidas, entre em contato com sua equipe médica.
+      {/* Cabeçalho reutilizável */}
+      <PageHeader
+        title="Cuidados pós-operatórios"
+        subtitle="Informação para cuidar de você."
+        backPath="/menu"
+      />
+
+      {/* Conteúdo principal */}
+      <main className="max-w-4xl mx-auto px-5 pt-5 pb-8">
+
+
+
+        {/* Título da seção */}
+        <div className="mb-4">
+
+          <div className="flex items-center justify-between gap-2">
+
+            <h2 className="text-xl font-bold tracking-tight text-[#12332C]">
+              Orientações de cuidados
+            </h2>
+            <SpeakButton text="Orientações de cuidados" />
+
+            <span className="text-xs text-[#64748B] shrink-0">
+              {careInstructions.length} tópicos
+            </span>
+
+          </div>
+
+          <div className="mt-2 flex items-center gap-2">
+
+            <CirclePlay
+              className="w-4 h-4 text-[#0F766E]"
+              strokeWidth={1.8}
+            />
+
+            <p className="text-xs text-[#64748B]">
+              {videoCount} categorias com vídeos educativos
             </p>
-          </CardContent>
-        </Card>
 
-        <Accordion type="single" collapsible className="space-y-4">
+          </div>
+
+        </div>
+
+        {/* Categorias de cuidados */}
+        <Accordion
+          type="single"
+          collapsible
+          className="space-y-3"
+        >
+
           {careInstructions.map((section, index) => {
-            const Icon = section.icon;
-            return (
-              <AccordionItem key={index} value={`item-${index}`} className="border-0">
-                <Card>
-                  <AccordionTrigger className="px-6 py-4 hover:no-underline">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <Icon className={`w-5 h-5 ${section.color}`} />
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">{section.title}</span>
-                        {section.video && (
-                          <div className="flex items-center gap-1 bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full">
-                            <Play className="w-3 h-3" />
-                            <span>Vídeo</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <CardContent className="pt-0 space-y-4">
 
-                      {/* Vídeo — aparece só se a seção tiver um */}
+            const Icon = section.icon;
+
+            const instructions = section.items.filter(
+              (item) => item.trim() !== ""
+            );
+
+            return (
+              <AccordionItem
+                key={section.title}
+                value={`item-${index}`}
+                className="border-0"
+              >
+
+                <Card
+                  className="
+                    overflow-hidden rounded-2xl
+                    bg-white border border-[#E2EBE6]
+                    shadow-[0_2px_8px_rgba(6,95,70,0.04)]
+                    transition-all duration-200
+                    hover:border-[#B8DCCE]
+                    hover:shadow-[0_4px_12px_rgba(6,95,70,0.08)]
+                  "
+                >
+
+                  {/* Cabeçalho do card */}
+                  <AccordionTrigger
+                    className="
+                      w-full px-4 py-4
+                      text-left hover:no-underline
+                      gap-3
+                      [&>svg]:shrink-0
+                      [&>svg]:text-[#64748B]
+                    "
+                  >
+
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+
+                      {/* Ícone da categoria */}
+                      <div
+                        className={`
+                          ${section.iconBg}
+                          w-12 h-12 shrink-0
+                          rounded-[14px]
+                          flex items-center justify-center
+                        `}
+                      >
+                        <Icon
+                          className={`w-6 h-6 ${section.color}`}
+                          strokeWidth={1.8}
+                        />
+                      </div>
+
+                      {/* Informações da categoria */}
+                      <div className="flex-1 min-w-0">
+
+                        <span
+                          className="
+                            block text-sm sm:text-base
+                            font-semibold leading-snug
+                            text-[#12332C]
+                          "
+                        >
+                          {section.title}
+                        </span>
+
+                        <span className="block mt-1 text-xs leading-relaxed text-[#64748B]">
+                          {section.description}
+                        </span>
+
+                        {/* Tipo de conteúdo */}
+                        <span className="mt-2 flex items-center gap-1.5">
+
+                          {section.video ? (
+                            <>
+                              <CirclePlay
+                                className="w-3.5 h-3.5 text-[#047857]"
+                                strokeWidth={1.8}
+                              />
+
+                              <span className="text-xs font-medium text-[#047857]">
+                                Vídeo educativo
+                              </span>
+                              <SpeakButton text={section.title} />
+                            </>
+                          ) : (
+                            <>
+                              <ClipboardList
+                                className="w-3.5 h-3.5 text-[#64748B]"
+                                strokeWidth={1.8}
+                              />
+
+                              <span className="text-xs font-medium text-[#64748B]">
+                                Orientações de leitura
+                              </span>
+                            </>
+                          )}
+
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </AccordionTrigger>
+
+                  {/* Conteúdo expandido */}
+                  <AccordionContent className="pb-0">
+
+                    <CardContent className="px-4 pt-0 pb-4 space-y-4">
+
+                      {/* Divisor */}
+                      <div className="border-t border-[#E2EBE6]" />
+
+                      {/* Player de vídeo */}
                       {section.video && (
-                        <div className="rounded-lg overflow-hidden bg-black">
-                          <video
-                            controls
-                            className="w-full max-h-64 object-contain"
-                            preload="metadata"
+                        <div className="space-y-3">
+
+                          <div
+                            className="
+                              relative aspect-video
+                              overflow-hidden rounded-xl
+                              bg-[#12332C]
+                            "
                           >
-                            <source src={section.video} type="video/mp4" />
-                            Seu navegador não suporta reprodução de vídeo.
-                          </video>
+                            <video
+                              controls
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-contain"
+                            >
+                              <source
+                                src={section.video}
+                                type="video/mp4"
+                              />
+
+                              Seu navegador não suporta
+                              reprodução de vídeo.
+                            </video>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+
+                            <CirclePlay
+                              className="w-4 h-4 shrink-0 text-[#0F766E]"
+                            />
+
+                            <span className="text-xs font-medium text-[#64748B]">
+                              Assista ao vídeo com atenção.
+                            </span>
+
+                          </div>
+
                         </div>
                       )}
 
-                      {/* Lista de instruções */}
-                      <ul className="space-y-2">
-                        {section.items.map((item, idx) => (
-                          item && (
-                            <li key={idx} className="flex gap-2 text-sm text-gray-600">
-                              <span className="text-blue-600 mt-1">•</span>
-                              <span>{item}</span>
-                            </li>
-                          )
-                        ))}
-                      </ul>
+                      {/* Orientações escritas */}
+                      {instructions.length > 0 && (
+                        <div className="space-y-3">
+
+                          <h3 className="text-sm font-semibold text-[#12332C]">
+                            Orientações importantes
+                          </h3>
+
+                          <ul className="space-y-2">
+
+                            {instructions.map((item, idx) => (
+                              <li
+                                key={idx}
+                                className="
+                                  flex items-start gap-3
+                                  rounded-xl bg-[#F5F8F6]
+                                  p-3
+                                "
+                              >
+
+                                <CircleCheck
+                                  className="
+                                    w-4 h-4 mt-0.5 shrink-0
+                                    text-[#0F766E]
+                                  "
+                                  strokeWidth={1.8}
+                                />
+
+                                <span className="text-sm leading-relaxed text-[#365C50]">
+                                  {item}
+                                </span>
+
+                              </li>
+                            ))}
+
+                          </ul>
+
+                        </div>
+                      )}
 
                     </CardContent>
+
                   </AccordionContent>
+
                 </Card>
+
               </AccordionItem>
             );
           })}
+
         </Accordion>
-      </div>
+
+        {/* Rodapé institucional */}
+        <footer className="mt-6 flex items-center justify-center gap-2">
+
+          <Heart
+            className="w-4 h-4 text-[#0D9488]"
+            strokeWidth={1.8}
+          />
+
+          <p className="text-xs text-[#64748B]">
+            CuidaPós — Informação que cuida!
+          </p>
+
+        </footer>
+
+      </main>
+
     </div>
   );
 }

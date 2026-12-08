@@ -1,10 +1,28 @@
+
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
-import { ArrowLeft, CheckCircle2, Circle, Pill, ChevronDown, ChevronUp } from "lucide-react";
-import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Checkbox } from "../components/ui/checkbox";
-import { Progress } from "../components/ui/progress";
+
+import {
+  Check,
+  Pill,
+  Activity,
+  Footprints,
+  Bandage,
+  ClipboardList,
+  Wind,
+  Smile,
+  Laugh,
+  Meh,
+  Frown,
+  CalendarDays,
+  HeartHandshake,
+  Heart,
+  ChevronDown,
+  Clock,
+} from "lucide-react";
+
+import { Card, CardContent } from "../components/ui/card";
+import { PageHeader } from "../components/ui/PageHeader";
+import { SpeakButton } from "../components/ui/SpeakButton";
 
 interface SubItem {
   id: string;
@@ -35,6 +53,7 @@ interface MedicationCheck {
   completed: boolean;
 }
 
+// Atividades padrão
 const defaultItems: ChecklistItem[] = [
   {
     id: "1",
@@ -53,13 +72,13 @@ const defaultItems: ChecklistItem[] = [
   },
   {
     id: "4",
-    label: "Observei minha ferida cirúrgica",
+    label: "Observações da minha ferida cirúrgica",
     completed: false,
     subItems: [
-      { id: "4-1", label: "Tem Vermelhidão",        selected: false },
-      { id: "4-2", label: "Tem Secreção",            selected: false },
-      { id: "4-3", label: "Tem Abertura dos pontos", selected: false },
-      { id: "4-4", label: "Não tem alterações",      selected: false },
+      { id: "4-1", label: "Tem vermelhidão", selected: false },
+      { id: "4-2", label: "Tem secreção", selected: false },
+      { id: "4-3", label: "Tem abertura dos pontos", selected: false },
+      { id: "4-4", label: "Não tem alterações", selected: false },
     ],
   },
   {
@@ -84,27 +103,119 @@ const defaultItems: ChecklistItem[] = [
     isExclusive: true,
     subItems: [
       { id: "8-1", label: "Muito bem", selected: false },
-      { id: "8-2", label: "Bem",       selected: false },
-      { id: "8-3", label: "Regular",   selected: false },
-      { id: "8-4", label: "Mal",       selected: false },
+      { id: "8-2", label: "Bem", selected: false },
+      { id: "8-3", label: "Regular", selected: false },
+      { id: "8-4", label: "Mal", selected: false },
     ],
   },
 ];
 
+// Configurações visuais das atividades
+const itemStyles = {
+  "1": {
+    icon: Pill,
+    color: "text-[#065F46]",
+    bg: "bg-[#DDF2E9]",
+  },
+  "2": {
+    icon: Activity,
+    color: "text-[#B54C38]",
+    bg: "bg-[#FDE7DF]",
+  },
+  "3": {
+    icon: Footprints,
+    color: "text-[#0F766E]",
+    bg: "bg-[#CCFBF1]",
+  },
+  "4": {
+    icon: Bandage,
+    color: "text-[#065F46]",
+    bg: "bg-[#DDF2E9]",
+  },
+  "5": {
+    icon: Bandage,
+    color: "text-[#065F46]",
+    bg: "bg-[#DDF2E9]",
+  },
+  "6": {
+    icon: ClipboardList,
+    color: "text-[#0F766E]",
+    bg: "bg-[#CCFBF1]",
+  },
+  "7": {
+    icon: Wind,
+    color: "text-[#0F766E]",
+    bg: "bg-[#CCFBF1]",
+  },
+  "8": {
+    icon: Smile,
+    color: "text-[#B54C38]",
+    bg: "bg-[#FDE7DF]",
+  },
+};
+
+// Configurações visuais do bem-estar
+const moodStyles = {
+  "8-1": {
+    icon: Laugh,
+    color: "text-[#047857]",
+    bg: "bg-[#DDF2E9]",
+  },
+  "8-2": {
+    icon: Smile,
+    color: "text-[#0F766E]",
+    bg: "bg-[#CCFBF1]",
+  },
+  "8-3": {
+    icon: Meh,
+    color: "text-[#A16207]",
+    bg: "bg-[#FEF3C7]",
+  },
+  "8-4": {
+    icon: Frown,
+    color: "text-[#B54C38]",
+    bg: "bg-[#FDE7DF]",
+  },
+};
+
+// Dia de referência — reinicia às 02h
 function getDayKey(): string {
   const now = new Date();
+
   if (now.getHours() < 2) {
-    now.setHours(now.getHours() - 2);
+    now.setDate(now.getDate() - 1);
   }
-  return now.toISOString().split("T")[0];
+
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
+// Formatação da data
+function formatDay(dayKey: string): string {
+  const [year, month, day] = dayKey.split("-").map(Number);
 
-function generateMedItems(medications: Medication[]): MedicationCheck[] {
+  return new Date(year, month - 1, day).toLocaleDateString(
+    "pt-BR",
+    {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }
+  );
+}
+
+// Geração das atividades de medicamentos
+function generateMedItems(
+  medications: Medication[]
+): MedicationCheck[] {
   const items: MedicationCheck[] = [];
-  medications.forEach((med) => {
 
-    const horarios = med.horarios.length > 0 ? med.horarios : [];
+  medications.forEach((med) => {
+    const horarios = med.horarios || [];
+
     horarios.forEach((horario) => {
       items.push({
         id: `med_${med.id}_${horario}`,
@@ -113,220 +224,740 @@ function generateMedItems(medications: Medication[]): MedicationCheck[] {
       });
     });
   });
+
   return items;
 }
 
-export function Checklist() {
-  const navigate = useNavigate();
-  const profileId = localStorage.getItem("active_profile") || "";
+// Indicador circular reutilizável nesta página
+function CircularProgress({ value }: { value: number }) {
+  const radius = 39;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - value / 100);
 
+  return (
+    <div
+      className="relative w-24 h-24 shrink-0"
+      role="progressbar"
+      aria-label="Progresso do checklist diário"
+      aria-valuenow={Math.round(value)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <svg
+        viewBox="0 0 96 96"
+        className="w-full h-full -rotate-90"
+        aria-hidden="true"
+      >
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          fill="none"
+          stroke="#E8F4EE"
+          strokeWidth="8"
+        />
+
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          fill="none"
+          stroke="#0D9488"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          className="transition-all duration-500 ease-out"
+        />
+      </svg>
+
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-2xl font-bold text-[#065F46]">
+          {Math.round(value)}%
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// Indicador de conclusão
+function CheckIndicator({
+  completed,
+}: {
+  completed: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`
+        w-6 h-6 shrink-0 rounded-full
+        border-2 flex items-center justify-center
+        transition-all duration-200
+        ${
+          completed
+            ? "bg-[#047857] border-[#047857]"
+            : "bg-white border-[#CBD5D1]"
+        }
+      `}
+    >
+      {completed && (
+        <Check className="w-4 h-4 text-white" strokeWidth={2.5} />
+      )}
+    </div>
+  );
+}
+
+export function Checklist() {
+  const profileId = localStorage.getItem("active_profile") || "";
 
   const getMedications = (): Medication[] => {
     const saved = localStorage.getItem(`${profileId}_medications`);
     return saved ? JSON.parse(saved) : [];
   };
 
-  const todayKey = getDayKey();
-  const savedDay = localStorage.getItem(`${profileId}_checklist_day`);
+  const [todayKey, setTodayKey] = useState(getDayKey);
+
+  const savedDay = localStorage.getItem(
+    `${profileId}_checklist_day`
+  );
+
   const isNewDay = savedDay !== todayKey;
 
   const [items, setItems] = useState<ChecklistItem[]>(() => {
-    const savedItems = localStorage.getItem(`${profileId}_checklist_items`);
+    const savedItems = localStorage.getItem(
+      `${profileId}_checklist_items`
+    );
+
     if (!isNewDay && savedItems) {
       return JSON.parse(savedItems);
     }
+
     return defaultItems;
   });
 
-
   const [medItems, setMedItems] = useState<MedicationCheck[]>(() => {
-    const savedMedItems = localStorage.getItem(`${profileId}_checklist_med_items`);
+    const savedMedItems = localStorage.getItem(
+      `${profileId}_checklist_med_items`
+    );
+
     if (!isNewDay && savedMedItems) {
       return JSON.parse(savedMedItems);
     }
+
     return generateMedItems(getMedications());
   });
 
+  // Verifica a mudança de dia enquanto a página estiver aberta
   useEffect(() => {
-    localStorage.setItem(`${profileId}_checklist_items`, JSON.stringify(items));
-    localStorage.setItem(`${profileId}_checklist_med_items`, JSON.stringify(medItems));
-    localStorage.setItem(`${profileId}_checklist_day`, todayKey);
-  }, [items, medItems]);
+    const checkDay = () => {
+      const currentDay = getDayKey();
 
+      if (currentDay !== todayKey) {
+        setItems(defaultItems);
+        setMedItems(generateMedItems(getMedications()));
+        setTodayKey(currentDay);
+      }
+    };
+
+    const interval = window.setInterval(checkDay, 30000);
+
+    window.addEventListener("focus", checkDay);
+
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", checkDay);
+    };
+  }, [todayKey, profileId]);
+
+  // Salvamento automático
+  useEffect(() => {
+    localStorage.setItem(
+      `${profileId}_checklist_items`,
+      JSON.stringify(items)
+    );
+
+    localStorage.setItem(
+      `${profileId}_checklist_med_items`,
+      JSON.stringify(medItems)
+    );
+
+    localStorage.setItem(
+      `${profileId}_checklist_day`,
+      todayKey
+    );
+  }, [items, medItems, todayKey, profileId]);
+
+  // Alterna atividade
   const toggleItem = (id: string) => {
-    setItems(items.map(item =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    ));
+    setItems((previous) =>
+      previous.map((item) =>
+        item.id === id
+          ? { ...item, completed: !item.completed }
+          : item
+      )
+    );
   };
 
+  // Alterna as opções internas
   const toggleSubItem = (itemId: string, subId: string) => {
-    setItems(items.map(item => {
-      if (item.id !== itemId || !item.subItems) return item;
-      const updatedSubs = item.subItems.map(sub => {
-        if (item.isExclusive) {
-          return { ...sub, selected: sub.id === subId ? !sub.selected : false };
+    setItems((previous) =>
+      previous.map((item) => {
+        if (item.id !== itemId || !item.subItems) {
+          return item;
         }
-        return sub.id === subId ? { ...sub, selected: !sub.selected } : sub;
-      });
-      return { ...item, subItems: updatedSubs };
-    }));
+
+        const target = item.subItems.find(
+          (sub) => sub.id === subId
+        );
+
+        if (!target) return item;
+
+        const nextSelected = !target.selected;
+
+        const updatedSubs = item.subItems.map((sub) => {
+          // Bem-estar: somente uma opção
+          if (item.isExclusive) {
+            return {
+              ...sub,
+              selected: sub.id === subId && nextSelected,
+            };
+          }
+
+          // Ferida: "Não tem alterações" é incompatível
+          // com as demais opções
+          if (itemId === "4" && nextSelected) {
+            if (subId === "4-4") {
+              return {
+                ...sub,
+                selected: sub.id === "4-4",
+              };
+            }
+
+            if (sub.id === "4-4") {
+              return { ...sub, selected: false };
+            }
+          }
+
+          return sub.id === subId
+            ? { ...sub, selected: nextSelected }
+            : sub;
+        });
+
+        return {
+          ...item,
+          subItems: updatedSubs,
+        };
+      })
+    );
   };
 
+  // Alterna medicamento
   const toggleMedItem = (id: string) => {
-    setMedItems(medItems.map(item =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    ));
+    setMedItems((previous) =>
+      previous.map((item) =>
+        item.id === id
+          ? { ...item, completed: !item.completed }
+          : item
+      )
+    );
   };
 
-  const completedCount = items.filter(i => i.completed).length +
-    medItems.filter(i => i.completed).length;
+  // Atividades com perguntas precisam de uma resposta
+  const isItemComplete = (item: ChecklistItem) => {
+    if (!item.completed) return false;
+
+    if (item.subItems?.length) {
+      return item.subItems.some((sub) => sub.selected);
+    }
+
+    return true;
+  };
+
+  // Indicadores
+  const completedTasks = items.filter(isItemComplete).length;
+
+  const completedMeds = medItems.filter(
+    (item) => item.completed
+  ).length;
+
+  const completedCount = completedTasks + completedMeds;
   const totalCount = items.length + medItems.length;
-  const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
+
+  const progress =
+    totalCount > 0
+      ? (completedCount / totalCount) * 100
+      : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/menu")}>
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="font-semibold text-lg">Checklist Diário</h1>
+    <div className="min-h-screen bg-[#F5F8F6]">
+
+      {/* Cabeçalho */}
+      <PageHeader
+        title="Checklist diário"
+        subtitle="Pequenos cuidados, todos os dias."
+        backPath="/menu"
+      />
+
+      <main className="max-w-4xl mx-auto px-5 pt-5 pb-8">
+
+        {/* Data atual */}
+        <div className="mb-5 flex items-center justify-between gap-3">
+
+          <div>
+            <p className="text-xs font-medium tracking-wider text-[#64748B]">
+              SEUS CUIDADOS DE HOJE
+            </p>
+
+            <h2 className="mt-1 text-lg font-bold capitalize text-[#12332C]">
+              {formatDay(todayKey)}
+            </h2>
+          </div>
+
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-[#DDF2E9] flex items-center justify-center">
+            <CalendarDays
+              className="w-5 h-5 text-[#065F46]"
+              strokeWidth={1.8}
+            />
+          </div>
+
         </div>
-      </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+        {/* Progresso diário */}
+        <Card className="mb-6 rounded-[20px] border border-[#E2EBE6] bg-white shadow-[0_2px_8px_rgba(6,95,70,0.04)]">
 
-        {/* Progresso do dia */}
-        <Card>
-          <CardContent className="pt-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold">Progresso do Dia</h3>
-                <span className="text-sm text-gray-500">
-                  {completedCount} de {totalCount} concluídos
-                </span>
+          <CardContent className="p-4">
+
+            <div className="flex items-center justify-between gap-3">
+
+              <div className="flex-1 min-w-0">
+
+                <h2 className="text-base font-semibold text-[#12332C]">
+                  Seu progresso diário
+                </h2>
+
+                <p className="mt-1 text-sm text-[#64748B]">
+                  {completedCount} de {totalCount} atividades concluídas
+                </p>
+
               </div>
-              <Progress value={progress} className="h-2" />
-              {progress === 100 && (
-                <div className="flex items-center gap-2 text-green-600 text-sm">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Parabéns! Você completou todas as tarefas de hoje!</span>
-                </div>
-              )}
+
+              <CircularProgress value={progress} />
+              <SpeakButton text={`seu progesso hoje é de ${progress} porcento`} />
+
             </div>
+
+            <div className="mt-4 border-t border-[#E2EBE6] pt-3 flex items-center gap-2">
+
+              <Clock className="w-4 h-4 shrink-0 text-[#64748B]" />
+
+              <p className="text-xs text-[#64748B]">
+                O checklist é renovado diariamente às 02h.
+              </p>
+
+            </div>
+
           </CardContent>
+
         </Card>
 
-        {/* Card de medicamentos */}
+        {/* Medicamentos */}
         {medItems.length > 0 && (
-          <Card className="border-teal-200">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Pill className="w-5 h-5 text-teal-600" />
-                  <span>Medicamentos</span>
-                </div>
-                <span className="text-sm font-normal text-gray-500">
-                  {medItems.filter(i => i.completed).length}/{medItems.length}
-                </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {medItems.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                    <Checkbox
-                      id={item.id}
-                      checked={item.completed}
-                      onCheckedChange={() => toggleMedItem(item.id)}
-                    />
-                    <label htmlFor={item.id} className={`flex-1 cursor-pointer text-sm ${item.completed ? "line-through text-gray-400" : ""}`}>
-                      {item.label}
-                    </label>
-                    {item.completed
-                      ? <CheckCircle2 className="w-5 h-5 text-green-500" />
-                      : <Circle className="w-5 h-5 text-gray-300" />
+          <section className="mb-6">
+
+            <div className="mb-3 flex items-center justify-between">
+
+              <h2 className="text-xl font-bold tracking-tight text-[#12332C]">
+                Medicamentos
+              </h2>
+
+              <span className="text-xs text-[#64748B]">
+                {completedMeds}/{medItems.length} concluídos
+              </span>
+              
+
+            </div>
+
+            <div className="space-y-3">
+            
+              {medItems.map((item) => (
+                <Card
+                  key={item.id}
+                  className={`
+                    overflow-hidden rounded-2xl border
+                    shadow-none transition-colors
+                    ${
+                      item.completed
+                        ? "bg-[#EDF7F1] border-[#B8DCCE]"
+                        : "bg-white border-[#E2EBE6]"
                     }
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  `}
+                >
+                  
+
+                  <button
+                    type="button"
+                    aria-pressed={item.completed}
+                    onClick={() => toggleMedItem(item.id)}
+                    className="w-full rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#065F46]"
+                  >
+
+                    <CardContent className="p-3 flex items-center gap-3">
+
+                      <div className="w-11 h-11 shrink-0 rounded-xl bg-[#DDF2E9] flex items-center justify-center">
+                        <Pill
+                          className="w-5 h-5 text-[#065F46]"
+                          strokeWidth={1.8}
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+
+                        <p className="text-sm font-semibold leading-snug text-[#12332C]">
+                          {item.label}
+                        </p>
+
+                        <p className={`mt-1 text-xs ${
+                          item.completed
+                            ? "text-[#047857]"
+                            : "text-[#64748B]"
+                        }`}>
+                          {item.completed
+                            ? "Medicamento registrado"
+                            : "Aguardando registro"}
+                        </p>
+
+                      </div>
+                      
+
+                      <CheckIndicator completed={item.completed} />
+
+                    </CardContent>
+
+                  </button>
+                  
+
+                </Card>
+              ))}
+
+            </div>
+
+          </section>
         )}
 
-        {/* Checklist do dia */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Tarefas do Dia</span>
-              <span className="text-sm font-normal text-gray-500">
-                {items.filter(i => i.completed).length}/{items.length}
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {items.map((item) => (
-                <div key={item.id}>
-                  <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                    <Checkbox
-                      id={item.id}
-                      checked={item.completed}
-                      onCheckedChange={() => toggleItem(item.id)}
-                    />
-                    <label htmlFor={item.id} className={`flex-1 cursor-pointer ${item.completed ? "line-through text-gray-400" : ""}`}>
-                      {item.label}
-                    </label>
-                    {item.subItems && item.completed && <ChevronUp className="w-4 h-4 text-gray-400" />}
-                    {item.subItems && !item.completed && <ChevronDown className="w-4 h-4 text-gray-400" />}
-                    {!item.subItems && (
-                      item.completed
-                        ? <CheckCircle2 className="w-5 h-5 text-green-500" />
-                        : <Circle className="w-5 h-5 text-gray-300" />
-                    )}
+        {/* Atividades diárias */}
+        <section>
+
+          <div className="mb-3 flex items-center justify-between gap-2">
+
+            <h2 className="text-xl font-bold tracking-tight text-[#12332C]">
+              Minhas atividades
+            </h2>
+
+            <span className="text-xs text-[#64748B]">
+              {items.length - completedTasks} pendentes
+            </span>
+            <SpeakButton text={`marque aqui suas atividades, você tem ${items.length - completedTasks} pendentes`} />
+
+          </div>
+
+          <div className="space-y-3">
+
+            {items.map((item) => {
+              const style =
+                itemStyles[item.id as keyof typeof itemStyles] ||
+                itemStyles["1"];
+
+              const Icon = style.icon;
+              const completed = isItemComplete(item);
+
+              return (
+                <Card
+                  key={item.id}
+                  className={`
+                    overflow-hidden rounded-2xl border
+                    shadow-none transition-colors duration-200
+                    ${completed
+                      ? "bg-[#EDF7F1] border-[#B8DCCE]"
+                      : "bg-white border-[#E2EBE6]"
+                    }
+                  `}
+                >
+
+
+                  {/* Área principal da atividade */}
+                  <div className="relative">
+
+                    <button
+                      type="button"
+                      onClick={() => toggleItem(item.id)}
+                      aria-expanded={
+                        item.subItems ? item.completed : undefined
+                      }
+                      aria-pressed={
+                        !item.subItems ? item.completed : undefined
+                      }
+                      className="
+      w-full text-left rounded-2xl
+      focus-visible:outline-none
+      focus-visible:ring-2
+      focus-visible:ring-inset
+      focus-visible:ring-[#065F46]
+    "
+                    >
+
+                      <CardContent className="p-3 pr-24 flex items-center gap-3">
+
+                        {/* Ícone */}
+                        <div className={`
+        ${style.bg}
+        w-11 h-11 shrink-0 rounded-[13px]
+        flex items-center justify-center
+      `}>
+                          <Icon
+                            className={`w-6 h-6 ${style.color}`}
+                            strokeWidth={1.8}
+                          />
+                        </div>
+
+                        {/* Informações */}
+                        <div className="flex-1 min-w-0">
+
+                          <h3 className="text-sm font-semibold leading-snug text-[#12332C]">
+                            {item.label}
+                          </h3>
+
+                          <p className={`mt-1 text-xs ${completed
+                              ? "text-[#047857]"
+                              : "text-[#64748B]"
+                            }`}>
+                            {completed
+                              ? "Registrado"
+                              : item.subItems
+                                ? "Toque para responder"
+                                : "Pendente"}
+                          </p>
+
+                        </div>
+
+                        {/* Indicador */}
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+
+                          {item.subItems && !completed ? (
+                            <ChevronDown
+                              className={`
+              w-5 h-5 shrink-0 text-[#64748B]
+              transition-transform duration-200
+              ${item.completed ? "rotate-180" : ""}
+            `}
+                            />
+                          ) : (
+                            <CheckIndicator completed={completed} />
+                          )}
+
+                        </div>
+
+                      </CardContent>
+
+                    </button>
+
+                    {/* Leitura em voz alta */}
+                    <div className="absolute right-11 top-1/2 -translate-y-1/2">
+
+                      <SpeakButton
+                        text={item.label}
+                        className="!w-10 !h-10"
+                      />
+
+                    </div>
+
                   </div>
 
+
+                  {/* Opções internas */}
                   {item.subItems && item.completed && (
-                    <div className="ml-8 mt-1 mb-2 space-y-1 border-l-2 border-blue-100 pl-3">
-                      {item.subItems.map((sub) => (
-                        <div
-                          key={sub.id}
-                          className="flex items-center gap-3 p-2 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
-                          onClick={() => toggleSubItem(item.id, sub.id)}
-                        >
-                          <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                            sub.selected ? "bg-blue-500 border-blue-500" : "border-gray-300"
-                          }`}>
-                            {sub.selected && <div className="w-2 h-2 rounded-full bg-white" />}
-                          </div>
-                          <span className={`text-sm ${sub.selected ? "text-blue-700 font-medium" : "text-gray-600"}`}>
-                            {sub.label}
-                          </span>
+
+                    <div className="px-3 pb-3">
+
+                      <div className="mb-3 border-t border-[#D5E9DF]" />
+
+                      {/* Avaliação do bem-estar */}
+                      {item.id === "8" ? (
+
+                        <div className="grid grid-cols-2 gap-2">
+
+                          {item.subItems.map((sub) => {
+                            const mood =
+                              moodStyles[sub.id as keyof typeof moodStyles] ||
+                              moodStyles["8-2"];
+
+                            const MoodIcon = mood.icon;
+
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                aria-pressed={sub.selected}
+                                onClick={() =>
+                                  toggleSubItem(item.id, sub.id)
+                                }
+                                className={`
+                                  flex flex-col items-center
+                                  justify-center gap-2 p-3
+                                  rounded-xl border
+                                  transition-all duration-200
+                                  focus-visible:outline-none
+                                  focus-visible:ring-2
+                                  focus-visible:ring-[#065F46]
+                                  ${
+                                    sub.selected
+                                      ? `${mood.bg} border-[#0D9488]`
+                                      : "bg-white border-[#E2EBE6]"
+                                  }
+                                `}
+                              >
+
+                                <MoodIcon
+                                  className={`w-8 h-8 ${mood.color}`}
+                                  strokeWidth={1.6}
+                                />
+
+                                <span className="text-sm font-medium text-[#12332C]">
+                                  {sub.label}
+                                </span>
+
+                                {sub.selected && (
+                                  <span className="flex items-center gap-1 text-xs text-[#047857]">
+                                    <Check className="w-3 h-3" />
+                                    Selecionado
+                                  </span>
+                                )}
+
+                              </button>
+                            );
+                          })}
+
                         </div>
-                      ))}
+
+                      ) : (
+
+                        /* Observação da ferida */
+                        <div className="space-y-2">
+
+                          <p className="mb-2 text-xs font-medium text-[#365C50]">
+                            O que você observou?
+                          </p>
+
+                          {item.subItems.map((sub) => {
+                            const isAlert =
+                              item.id === "4" && sub.id !== "4-4";
+
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                aria-pressed={sub.selected}
+                                onClick={() =>
+                                  toggleSubItem(item.id, sub.id)
+                                }
+                                className={`
+                                  w-full flex items-center gap-3
+                                  rounded-xl border p-3 text-left
+                                  transition-all duration-200
+                                  focus-visible:outline-none
+                                  focus-visible:ring-2
+                                  focus-visible:ring-[#065F46]
+                                  ${
+                                    sub.selected
+                                      ? isAlert
+                                        ? "bg-[#FFF5F3] border-[#F3D7D2]"
+                                        : "bg-[#DDF2E9] border-[#B8DCCE]"
+                                      : "bg-white border-[#E2EBE6]"
+                                  }
+                                `}
+                              >
+
+                                <div className={`
+                                  w-5 h-5 shrink-0 rounded-md
+                                  border-2 flex items-center justify-center
+                                  ${
+                                    sub.selected
+                                      ? isAlert
+                                        ? "bg-[#B54C38] border-[#B54C38]"
+                                        : "bg-[#047857] border-[#047857]"
+                                      : "border-[#CBD5D1]"
+                                  }
+                                `}>
+
+                                  {sub.selected && (
+                                    <Check className="w-3 h-3 text-white" />
+                                  )}
+
+                                </div>
+
+                                <span className={`text-sm ${
+                                  sub.selected && isAlert
+                                    ? "text-[#B54C38] font-medium"
+                                    : "text-[#365C50]"
+                                }`}>
+                                  {sub.label}
+                                </span>
+
+                              </button>
+                            );
+                          })}
+
+                          {item.id === "4" &&
+                            item.subItems.some(
+                              (sub) =>
+                                sub.id !== "4-4" && sub.selected
+                            ) && (
+
+                              <div
+                                role="status"
+                                className="rounded-xl bg-[#FFF5F3] border border-[#F3D7D2] p-3"
+                              >
+                                <p className="text-xs leading-relaxed text-[#991B1B]">
+                                  Você registrou uma alteração na ferida.
+                                  Entre em contato com sua equipe de saúde
+                                  para receber orientações.
+                                </p>
+                              </div>
+
+                            )}
+
+                        </div>
+
+                      )}
+
                     </div>
+
                   )}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
 
-        {/* Dicas */}
-        <Card className="bg-green-50 border-green-200">
-          <CardContent className="pt-6">
-            <h3 className="font-semibold mb-2 text-green-900">Dicas</h3>
-            <ul className="space-y-1 text-sm text-green-800">
-              <li>• Marque as tarefas conforme as realiza durante o dia</li>
-              <li>• Use o checklist como um guia para sua rotina de recuperação</li>
-              <li>• O checklist é reiniciado diariamente às 02h da manhã</li>
-              <li>• Medicamentos adicionados aparecem automaticamente no dia seguinte</li>
-            </ul>
-          </CardContent>
-        </Card>
+                </Card>
+              );
+            })}
 
-      </div>
+          </div>
+
+        </section>
+
+
+        {/* Rodapé institucional */}
+        <footer className="mt-6 flex items-center justify-center gap-2">
+
+          <Heart
+            className="w-4 h-4 text-[#0D9488]"
+            strokeWidth={1.8}
+          />
+
+          <p className="text-xs text-[#64748B]">
+            CuidaPós — Informação que cuida!
+          </p>
+
+        </footer>
+
+      </main>
+
     </div>
   );
 }

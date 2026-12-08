@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bandage" x1="30" y1="34" x2="98" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE4A8"/>
+      <stop offset="1" stop-color="#F4B85F"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="47" y1="48" x2="81" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF7"/>
+      <stop offset="1" stop-color="#F2E9DC"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Adhesive bandage -->
+  <g transform="rotate(-38 64 64)">
+    <rect x="17" y="39" width="94" height="50" rx="17"
+          fill="url(#bandage)" stroke="#8B542B" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="48" y="43" width="32" height="42" rx="8"
+          fill="url(#pad)" stroke="#D9A66B" stroke-width="2.5"/>
+    <!-- Perforations -->
+    <g fill="#C98945" opacity=".8">
+      <circle cx="29" cy="53" r="2.1"/><circle cx="38" cy="53" r="2.1"/>
+      <circle cx="29" cy="64" r="2.1"/><circle cx="38" cy="64" r="2.1"/>
+      <circle cx="29" cy="75" r="2.1"/><circle cx="38" cy="75" r="2.1"/>
+      <circle cx="90" cy="53" r="2.1"/><circle cx="99" cy="53" r="2.1"/>
+      <circle cx="90" cy="64" r="2.1"/><circle cx="99" cy="64" r="2.1"/>
+      <circle cx="90" cy="75" r="2.1"/><circle cx="99" cy="75" r="2.1"/>
+    </g>
+    <path d="M23 45c5-3 11-4 17-3M88 86c7 1 13-1 17-5"
+          stroke="#FFF1CC" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  </g>
+</svg>

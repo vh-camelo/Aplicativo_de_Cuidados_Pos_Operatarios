@@ -1,3 +1,5 @@
-This Figma Make file includes components from [shadcn/ui](https://ui.shadcn.com/) used under [MIT license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
+# Créditos e licenças
 
-This Figma Make file includes photos from [Unsplash](https://unsplash.com) used under [license](https://unsplash.com/license).
+O projeto inclui componentes de [shadcn/ui](https://ui.shadcn.com/) sob a [licença MIT](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
+
+A atribuição original também registrava fotografias de [Unsplash](https://unsplash.com), sob sua [licença](https://unsplash.com/license). Crédito mantido por precaução até a confirmação da origem de todos os recursos visuais.

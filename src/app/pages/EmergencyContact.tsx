@@ -1,9 +1,28 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
-import { ArrowLeft, Phone, Hospital, User, Clock, MapPin } from "lucide-react";
+import { useState } from "react";
+
+import {
+  Phone,
+  PhoneCall,
+  Hospital,
+  Stethoscope,
+  HeartPulse,
+  Clock,
+  MapPin,
+  Ambulance,
+  Flame,
+  CalendarDays,
+  CalendarCheck,
+  ClipboardList,
+  HeartHandshake,
+  CircleCheck,
+  ExternalLink,
+  Heart,
+} from "lucide-react";
+
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Alert, AlertDescription } from "../components/ui/alert";
+import { Card, CardContent } from "../components/ui/card";
+import { PageHeader } from "../components/ui/PageHeader";
+import { SpeakButton } from "../components/ui/SpeakButton";
 
 interface Contact {
   name: string;
@@ -16,45 +35,20 @@ interface Contact {
 }
 
 interface PatientInfo {
-  // prontuario: string;
   dataCirurgia: string;
   tipoCirurgia: string;
   proximaConsulta: string;
 }
 
+// Contatos iniciais
 const defaultContacts: Contact[] = [
   {
-    name: "Seu Médico",
-    role: "Cirurgião Responsável",
-    phone: "(00) 00000-0000",
-    hours: "Horário não informado",
-    icon: "user",
-    color: "bg-blue-500",
-  },
-  {
-    name: "Seu Hospital",
-    role: "Unidade de Emergência",
-    phone: "(00) 00000-0000",
-    hours: "24 horas",
-    address: "Endereço não informado",
-    icon: "hospital",
-    color: "bg-red-500",
-  },
-  {
-    name: "Enfermagem",
-    role: "Atendimento Pós-Operatório",
-    phone: "(00) 00000-0000",
-    hours: "Horário não informado",
-    icon: "phone",
-    color: "bg-green-500",
-  },
-  {
-    name: "SAMU",
+    name: "SAMU EMERGÊNCIA",
     role: "Emergência Médica",
     phone: "192",
     hours: "24 horas",
     icon: "phone",
-    color: "bg-orange-500",
+    color: "bg-red-500",
   },
   {
     name: "BOMBEIROS",
@@ -67,197 +61,403 @@ const defaultContacts: Contact[] = [
 ];
 
 const defaultPatientInfo: PatientInfo = {
-  // prontuario: "Não informado",
   dataCirurgia: "Não informada",
   tipoCirurgia: "Não informado",
   proximaConsulta: "Não informada",
 };
 
-function getIcon(type: Contact["icon"]) {
-  if (type === "user") return User;
-  if (type === "hospital") return Hospital;
-  return Phone;
+// Serviços públicos de emergência
+const emergencyServices = [
+  {
+    name: "SAMU",
+    role: "Emergência médica",
+    phone: "192",
+    hours: "24 horas",
+    icon: Ambulance,
+    primary: true,
+  },
+  {
+    name: "Bombeiros",
+    role: "Resgate e salvamento",
+    phone: "193",
+    hours: "24 horas",
+    icon: Flame,
+    primary: false,
+  },
+];
+
+// Orientações gerais
+const tips = [
+  "Mantenha estes contatos salvos no seu celular.",
+  "Em emergências médicas graves, ligue 192 (SAMU) imediatamente.",
+  "Tenha seu número de prontuário e suas informações médicas em mãos.",
+  "Não hesite em buscar ajuda se tiver dúvidas.",
+];
+
+// Recuperação segura dos dados locais
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    const saved = localStorage.getItem(key);
+
+    return saved ? JSON.parse(saved) : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
-export function EmergencyContact() {
-  const navigate = useNavigate();
+// Retorna somente os números do telefone
+function getPhoneDigits(phone: string) {
+  return (phone || "").replace(/\D/g, "");
+}
 
-  // Pega o ID do perfil ativo
-  const profileId = localStorage.getItem("active_profile") || "";
+// Verifica se o telefone está preenchido
+function isValidPhone(phone: string) {
+  const digits = getPhoneDigits(phone);
 
-  const [contacts, setContacts] = useState<Contact[]>(() => {
-    const saved = localStorage.getItem(`${profileId}_emergency_contacts`);
-    return saved ? JSON.parse(saved) : defaultContacts;
-  });
-
-  const [patientInfo, setPatientInfo] = useState<PatientInfo>(() => {
-    const saved = localStorage.getItem(`${profileId}_patient_info`);
-    return saved ? JSON.parse(saved) : defaultPatientInfo;
-  });
-
-  useEffect(() => {
-    localStorage.setItem(`${profileId}_emergency_contacts`, JSON.stringify(contacts));
-  }, [contacts]);
-
-  useEffect(() => {
-    localStorage.setItem(`${profileId}_patient_info`, JSON.stringify(patientInfo));
-  }, [patientInfo]);
-
-  const handleCall = (phone: string) => {
-    window.location.href = `tel:${phone.replace(/\D/g, "")}`;
-  };
+  if (digits === "192" || digits === "193") {
+    return true;
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white shadow-sm sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/menu")}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="font-semibold text-lg">Contatos de Emergência</h1>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
-
-        {/* Alerta de emergência */}
-        <Alert className="bg-red-50 border-red-300">
-          <Phone className="h-5 w-5 text-red-600" />
-          <AlertDescription className="text-red-900">
-            <strong>Em caso de emergência:</strong> Ligue imediatamente para o SAMU (192)
-            ou dirija-se ao hospital mais próximo.
-          </AlertDescription>
-        </Alert>
-
-        {/* Cards de contato */}
-        <div className="space-y-4">
-          {contacts.map((contact, index) => {
-            const Icon = getIcon(contact.icon);
-            return (
-              <Card key={index} className="overflow-hidden">
-                <CardContent className="p-0">
-                  <div className="flex">
-                    <div className={`${contact.color} w-2 flex-shrink-0`} />
-                    <div className="flex-1 p-6">
-                      <div className="flex items-start gap-3 mb-4">
-                        <div className={`${contact.color} w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0`}>
-                          <Icon className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-lg">{contact.name}</h3>
-                          <p className="text-sm text-gray-600">{contact.role}</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center gap-2 text-gray-600">
-                          <Phone className="w-4 h-4" />
-                          <span className="text-lg font-semibold">{contact.phone}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Clock className="w-4 h-4" />
-                          <span>{contact.hours}</span>
-                        </div>
-                        {contact.address && (
-                          <div className="flex items-center gap-2 text-sm text-gray-500">
-                            <MapPin className="w-4 h-4" />
-                            <span>{contact.address}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      <Button
-                        onClick={() => handleCall(contact.phone)}
-                        className={`w-full ${contact.color} hover:opacity-90`}
-                      >
-                        <Phone className="w-4 h-4 mr-2" />
-                        Ligar Agora
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Localização do hospital */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
-              Localização do Hospital
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <p className="font-semibold">{contacts[1].name}</p>
-              <p className="text-sm text-gray-600">
-                {contacts[1].address || "Endereço não informado"}
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() =>
-                window.open(
-                  `https://maps.google.com/search?q=${encodeURIComponent(contacts[1].address || contacts[1].name)}`,
-                  "_blank"
-                )
-              }
-            >
-              <MapPin className="w-4 h-4 mr-2" />
-              Ver no Mapa
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Notas importantes */}
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="pt-6">
-            <h3 className="font-semibold mb-2 text-blue-900">Notas Importantes</h3>
-            <ul className="space-y-1 text-sm text-blue-800">
-              <li>• Mantenha estes contatos salvos no seu celular</li>
-              <li>• Em emergências graves, ligue 192 (SAMU) imediatamente</li>
-              <li>• Tenha seu número de prontuário em mãos ao ligar</li>
-              <li>• Não hesite em buscar ajuda se tiver dúvidas</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        {/* Informações do paciente */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Suas Informações</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            {/* <div className="flex justify-between">
-              <span className="text-gray-600">Número do Prontuário:</span>
-              <span className="font-semibold">{patientInfo.prontuario}</span>
-            </div> */}
-            <div className="flex justify-between">
-              <span className="text-gray-600">Data da Cirurgia:</span>
-              <span className="font-semibold">{patientInfo.dataCirurgia}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Tipo de Cirurgia:</span>
-              <span className="font-semibold">{patientInfo.tipoCirurgia}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-gray-600">Próxima Consulta:</span>
-              <span className="font-semibold">{patientInfo.proximaConsulta}</span>
-            </div>
-          </CardContent>
-        </Card>
-
-      </div>
-    </div>
+    digits.length >= 10 &&
+    digits.length <= 13 &&
+    !/^0+$/.test(digits) &&
+    !digits.startsWith("00")
   );
 }
 
+// Verifica se uma informação foi preenchida
+function isInformed(value?: string) {
+  const normalized = value?.trim().toLowerCase();
+
+  if (!normalized) return false;
+
+  return ![
+    "não informado",
+    "não informada",
+    "endereço não informado",
+    "horário não informado",
+    "telefone não informado",
+  ].includes(normalized);
+}
+
+// Ícones da equipe de cuidado
+function getIcon(type: Contact["icon"]) {
+  if (type === "user") return Stethoscope;
+  if (type === "hospital") return Hospital;
+
+  return HeartPulse;
+}
+
+// Identifica os serviços públicos já armazenados
+function isPublicEmergencyContact(contact: Contact) {
+  const phone = getPhoneDigits(contact.phone);
+  const name = contact.name.trim().toLowerCase();
+
+  return (
+    phone === "192" ||
+    phone === "193" ||
+    name === "samu" ||
+    name.includes("bombeiros")
+  );
+}
+
+// Formatação de datas no padrão brasileiro
+function formatDate(value?: string) {
+  if (!isInformed(value)) {
+    return "Não informada";
+  }
+
+  const date = value!.trim();
+
+  // Evita alterações de data por fuso horário
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const [year, month, day] = date.split("-");
+
+    return `${day}/${month}/${year}`;
+  }
+
+  return date;
+}
+
+export function EmergencyContact() {
+  const profileId =
+    localStorage.getItem("active_profile") || "";
+
+  // Recupera os contatos do perfil ativo
+  const [contacts] = useState<Contact[]>(() => {
+    const saved = readStorage<Contact[]>(
+      `${profileId}_emergency_contacts`,
+      defaultContacts
+    );
+
+    return Array.isArray(saved)
+      ? saved
+      : defaultContacts;
+  });
+
+  // Recupera as informações do paciente
+  const [patientInfo] = useState<PatientInfo>(() => {
+    const saved = readStorage<PatientInfo>(
+      `${profileId}_patient_info`,
+      defaultPatientInfo
+    );
+
+    return {
+      ...defaultPatientInfo,
+      ...saved,
+    };
+  });
+
+  // Separa os contatos da equipe dos serviços públicos
+  const careContacts = contacts.filter(
+    (contact) => !isPublicEmergencyContact(contact)
+  );
+
+  // Localiza o hospital sem depender da posição no array
+  const hospitalContact = careContacts.find(
+    (contact) => contact.icon === "hospital"
+  );
+
+  const hospitalAddress = hospitalContact?.address;
+
+  const hasHospitalAddress =
+    isInformed(hospitalAddress);
+
+  // Abre o discador do dispositivo
+  const handleCall = (phone: string) => {
+    if (!isValidPhone(phone)) return;
+
+    window.location.href =
+      `tel:${getPhoneDigits(phone)}`;
+  };
+
+  // Abre a localização do hospital no Google Maps
+  const handleOpenMap = () => {
+    if (!hospitalContact || !hasHospitalAddress) {
+      return;
+    }
+
+    const query = [
+      hospitalContact.name,
+      hospitalContact.address,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    const url =
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+
+    window.open(
+      url,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  // Informações exibidas no resumo do paciente
+  const patientDetails = [
+    {
+      label: "Data da cirurgia",
+      value: formatDate(patientInfo.dataCirurgia),
+      icon: CalendarDays,
+    },
+    {
+      label: "Tipo de cirurgia",
+      value: isInformed(patientInfo.tipoCirurgia)
+        ? patientInfo.tipoCirurgia
+        : "Não informado",
+      icon: ClipboardList,
+    },
+    {
+      label: "Próxima consulta",
+      value: formatDate(patientInfo.proximaConsulta),
+      icon: CalendarCheck,
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F5F8F6]">
+
+      {/* Cabeçalho reutilizável */}
+      <PageHeader
+        title="Contatos de emergência"
+        subtitle="Encontre ajuda quando precisar."
+        backPath="/menu"
+      />
+
+      <main className="max-w-4xl mx-auto px-5 pt-5 pb-8 space-y-6">
+
+
+        {/* Serviços públicos de emergência */}
+        <section className="space-y-3">
+
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex-1 min-w-0">
+              <h2 className="text-xl font-bold tracking-tight text-[#12332C]">Serviços de emergência</h2>
+              <p className="mt-1 text-sm text-[#64748B]">Atendimento disponível 24 horas.</p>
+            </div>
+            <SpeakButton text="Serviços de emergência." />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+
+            {emergencyServices.map((service) => {
+              const Icon = service.icon;
+
+              return (
+                <Card
+                  key={service.phone}
+                  className={`
+                    overflow-hidden rounded-[20px]
+                    ${
+                      service.primary
+                        ? "bg-gradient-to-br from-[#B91C1C] to-[#991B1B] border-0 shadow-[0_4px_12px_rgba(185,28,28,0.12)]"
+                        : "bg-white border border-[#F3D7D2] shadow-none"
+                    }
+                  `}
+                >
+
+                  <CardContent className="p-3 sm:p-4 h-full flex flex-col gap-3">
+
+                    {/* Ícone */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className={`
+                      w-12 h-12 rounded-[14px]
+                      flex items-center justify-center
+                      ${
+                        service.primary
+                          ? "bg-white/15 border border-white/10"
+                          : "bg-[#FDE7DF]"
+                      }
+                    `}>
+
+                      <Icon
+                        className={`
+                          w-7 h-7
+                          ${
+                            service.primary
+                              ? "text-white"
+                              : "text-[#B91C1C]"
+                          }
+                        `}
+                        strokeWidth={1.8}
+                      />
+
+                    </div>
+                      <SpeakButton
+                        text={`${service.name}.`}
+                        className={service.primary ? "!bg-white/15 !text-white hover:!bg-white/25 focus-visible:!ring-white" : ""}
+                      />
+                    </div>
+
+                    {/* Nome e número */}
+                    <div>
+
+                      <h3 className={`
+                        text-sm sm:text-base font-semibold
+                        ${
+                          service.primary
+                            ? "text-white"
+                            : "text-[#12332C]"
+                        }
+                      `}>
+                        {service.name}
+                      </h3>
+
+                      <p className={`
+                        mt-1 text-4xl font-bold
+                        tracking-tight tabular-nums
+                        ${
+                          service.primary
+                            ? "text-white"
+                            : "text-[#B91C1C]"
+                        }
+                      `}>
+                        {service.phone}
+                      </p>
+
+                      <p className={`
+                        mt-1 text-xs leading-relaxed
+                        ${
+                          service.primary
+                            ? "text-red-100"
+                            : "text-[#64748B]"
+                        }
+                      `}>
+                        {service.role}
+                      </p>
+
+                    </div>
+
+                    {/* Disponibilidade */}
+                    <div className={`
+                      flex items-center gap-1.5
+                      text-xs
+                      ${
+                        service.primary
+                          ? "text-red-100"
+                          : "text-[#64748B]"
+                      }
+                    `}>
+
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
+
+                      {service.hours}
+
+                    </div>
+
+                    {/* Botão de ligação */}
+                    <Button
+                      type="button"
+                      aria-label={`Ligar para ${service.name}, ${service.phone}`}
+                      onClick={() => handleCall(service.phone)}
+                      className={`
+                        mt-auto w-full h-12
+                        rounded-xl text-sm font-semibold
+                        shadow-none
+                        active:scale-[0.98]
+                        transition-all duration-200
+                        ${
+                          service.primary
+                            ? "bg-white text-[#B91C1C] hover:bg-red-50"
+                            : "bg-[#FFF5F3] text-[#B91C1C] border border-[#F3D7D2] hover:bg-[#FEE2E2]"
+                        }
+                      `}
+                    >
+
+                      <PhoneCall className="w-4 h-4 shrink-0" />
+
+                      Ligar agora
+
+                    </Button>
+
+                  </CardContent>
+
+                </Card>
+              );
+            })}
+
+          </div>
+
+        </section>
+
+        {/* Rodapé institucional */}
+        <footer className="flex items-center justify-center gap-2">
+
+          <Heart
+            className="w-4 h-4 text-[#0D9488]"
+            strokeWidth={1.8}
+          />
+
+          <p className="text-xs text-[#64748B]">
+            CuidaPós — Informação que cuida!
+          </p>
+
+        </footer>
+
+      </main>
+
+    </div>
+  );
+}
