@@ -1,84 +1,117 @@
-# Aplicativo de Cuidados Pós-Operatórios
+# CuidaPós — Informação que cuida!
 
-Aplicativo voltado para a área da saúde, pensado para o acompanhamento de pacientes que estão se recuperando de cirurgia em casa. O próprio paciente monitora e registra a sua recuperação no dia a dia e pode gerar um **relatório em PDF** para compartilhar com o profissional de saúde que o acompanha.
+![React](https://img.shields.io/badge/React-TypeScript-087EA4)
+![Vite](https://img.shields.io/badge/Build-Vite-646CFF)
+![Vercel](https://img.shields.io/badge/Hospedagem-Vercel-000000)
 
-> Projeto de estudos, com possibilidade de evolução para um produto comercial no futuro.
->
-> **Aviso:** este aplicativo é de apoio e **não substitui** a orientação do médico ou da equipe de saúde. Em caso de emergência, procure atendimento médico ou ligue para o SAMU (192).
+## Sobre o projeto
 
-<!-- Adicione aqui um print ou GIF da tela principal do app, por exemplo:
-![Tela principal](docs/tela-principal.png) -->
+O **CuidaPós** é um aplicativo web de apoio à recuperação pós-operatória domiciliar, desenvolvido para facilitar o acesso a orientações educativas e auxiliar o paciente na organização dos cuidados diários após a cirurgia.
+
+O projeto possui finalidade acadêmica e educativa, com interface responsiva voltada especialmente para dispositivos móveis. Reúne recursos de acompanhamento da recuperação, autocuidado, acessibilidade e organização de informações em um único ambiente.
+
+> **Aviso:** o CuidaPós não substitui a avaliação, o acompanhamento ou as orientações da equipe de saúde. Em caso de emergência, procure atendimento médico ou ligue para o SAMU (192).
 
 ## Funcionalidades
 
-- **Perfis**: crie, selecione e exclua perfis de pacientes no mesmo dispositivo
-- **Cadastro guiado em 3 etapas**: dados pessoais e da cirurgia, contatos do médico e do hospital (opcionais) e medicamentos
-- **Painel principal**: acompanha os dias de recuperação e permite editar as informações do paciente
-- **Cuidados pós-operatórios**: guias sobre exercícios respiratórios, curativo, mobilidade, ostomias e drenos, e monitoramento
-- **Medicamentos**: cadastro com dose, frequência (a cada 4, 6, 8 horas...) e horários
-- **Controle da dor**: registro do nível de dor de 0 a 10 (sem dor, leve, moderada, forte) com histórico
-- **Sinais de alerta**: lista de sinais que exigem atenção (febre alta, sangramento excessivo, falta de ar, abertura da ferida, entre outros), com registro de data, hora e observações
-- **Checklist diário**: medicamentos tomados, dor registrada, movimentação, ferida, curativo, funcionamento intestinal e como o paciente se sentiu no dia
-- **Contatos de emergência**: médico, hospital, enfermagem, SAMU (192) e Bombeiros (193)
-- **Relatório em PDF**: gerado no próprio navegador, com dados do paciente, medicamentos, histórico de dor (média, maior e menor nível) e sinais de alerta
-- **Finalizar tratamento**: apaga todos os dados do perfil ao fim da recuperação
+- **Tela de abertura:** identidade visual própria, logomarcas institucionais da UEPA, CAPES e CIPE e redirecionamento automático.
+- **Cadastro individual:** registro simplificado do nome, data e tipo de cirurgia, com recuperação automática do perfil cadastrado no dispositivo.
+- **Painel principal:** acompanhamento dos dias de recuperação e acesso às funcionalidades do aplicativo.
+- **Cuidados pós-operatórios:** orientações educativas sobre exercícios respiratórios, curativos, mobilidade, ostomias, drenos e monitoramento da recuperação, com suporte a vídeos.
+- **Controle da dor:** registro da intensidade da dor, escala visual com expressões faciais e acompanhamento dos registros anteriores.
+- **Sinais de alerta:** orientações sobre manifestações que exigem atenção e registro de sinais apresentados durante a recuperação.
+- **Checklist diário:** acompanhamento das atividades de autocuidado, indicador de progresso e botão de salvamento manual.
+- **Proteção contra alterações acidentais:** confirmação ao sair do checklist com alterações não salvas, permitindo salvar, descartar ou continuar editando. Renovação diária às 02h, conforme o horário local do dispositivo.
+- **Contatos de emergência:** consulta e edição de contatos assistenciais e acesso a números de emergência.
+- **Relatório em PDF:** geração local de relatório de recuperação para compartilhamento pelo paciente.
+- **Finalização do tratamento:** opção de encerrar o acompanhamento e excluir os dados do perfil mediante confirmação.
 
-## Privacidade dos dados
+## Interface e acessibilidade
 
-Esta versão **não possui servidor nem banco de dados**: todas as informações ficam salvas apenas no navegador do próprio usuário (`localStorage`), separadas por perfil. Nenhum dado é enviado para a internet. O relatório em PDF é gerado e baixado localmente, e o paciente decide como compartilhá-lo.
+- Layout responsivo, com prioridade para telas de celulares.
+- Identidade visual em tons de verde-esmeralda, turquesa e coral.
+- Ilustrações e ícones para facilitar a identificação das funcionalidades.
+- Leitura de textos em voz alta por meio de botões de áudio, conforme o suporte do navegador.
+- Barra de navegação inferior e navegação por gestos nas telas principais.
 
-## Tecnologias
+## Privacidade e armazenamento
 
-- [React 18](https://react.dev/) com [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/) como ferramenta de build
-- [Tailwind CSS 4](https://tailwindcss.com/) para estilização
-- [React Router 7](https://reactrouter.com/) para navegação entre telas
-- [shadcn/ui](https://ui.shadcn.com/) (componentes baseados em Radix UI) e [Lucide](https://lucide.dev/) para ícones
-- [jsPDF](https://github.com/parallax/jsPDF) para geração do relatório
+A versão atual não utiliza banco de dados remoto nem autenticação de usuários. Os registros são armazenados no `localStorage` do navegador, associados ao perfil local.
+
+Os dados não são sincronizados entre dispositivos e podem ser perdidos se o usuário limpar os dados do navegador. O armazenamento local não constitui, por si só, uma solução de segurança adequada para dados clínicos sensíveis.
+
+A geração do relatório em PDF ocorre no navegador. O compartilhamento é de responsabilidade do usuário. Para demonstrações acadêmicas, devem ser utilizados dados fictícios.
+
+## Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+| --- | --- |
+| [React](https://react.dev/) | Desenvolvimento da interface |
+| [TypeScript](https://www.typescriptlang.org/) | Tipagem e organização do código |
+| [Vite](https://vite.dev/) | Ambiente de desenvolvimento e compilação |
+| [Tailwind CSS](https://tailwindcss.com/) | Estilização e responsividade |
+| [React Router](https://reactrouter.com/) | Navegação entre páginas |
+| [shadcn/ui](https://ui.shadcn.com/) e Radix UI | Componentes de interface |
+| [Lucide](https://lucide.dev/) | Ícones |
+| [jsPDF](https://github.com/parallax/jsPDF) | Geração de relatórios em PDF |
+| localStorage | Persistência local dos registros |
+| Web Speech API | Leitura de textos em voz alta |
+| Git e GitHub | Controle de versão |
+| [Vercel](https://vercel.com/) | Hospedagem e publicação |
 
 ## Páginas do aplicativo
 
 | Rota | Tela |
-|------|------|
-| `/` | Seleção de perfil |
-| `/setup` | Cadastro de novo perfil |
+| --- | --- |
+| `/` | Tela de abertura |
+| `/setup` | Cadastro do paciente |
 | `/menu` | Painel principal |
 | `/cuidados` | Cuidados pós-operatórios |
-| `/medicamentos` | Meus medicamentos |
 | `/dor` | Controle da dor |
 | `/alertas` | Sinais de alerta |
 | `/checklist` | Checklist diário |
 | `/emergencia` | Contatos de emergência |
 
-## Como rodar
+## Como executar localmente
 
-**Pré-requisito:** [Node.js](https://nodejs.org/) 18 ou superior.
+**Pré-requisitos:** Git e Node.js com npm (preferencialmente uma versão LTS compatível com as dependências do projeto).
 
 ```bash
-git clone https://github.com/SEU_USUARIO/Aplicativo_de_Cuidados_Pos_Operatorios.git
-cd Aplicativo_de_Cuidados_Pos_Operatorios
-npm install
+git clone https://github.com/vh-camelo/Aplicativo_de_Cuidados_P-s_Operat-rios.git
+cd Aplicativo_de_Cuidados_P-s_Operat-rios
+npm ci
 npm run dev
 ```
 
-O Vite mostrará no terminal o endereço local (normalmente `http://localhost:5173`).
+Acesse o endereço informado pelo Vite no terminal, normalmente `http://localhost:5173`.
 
-Para gerar a versão de produção:
+Para gerar e testar a compilação de produção:
 
 ```bash
 npm run build
+npm run preview
 ```
 
-## Próximos passos
+## Hospedagem e atualização
 
-- Criar um **back-end com API** para salvar os dados na nuvem e permitir acesso por mais de um dispositivo
-- **Enviar o relatório diretamente** ao profissional de saúde, além de baixar o PDF
-- Adicionar **login com autenticação** e cuidados extras com a proteção dos dados de saúde
-- Incluir vídeos específicos para cada guia de cuidado (hoje há um vídeo de exemplo)
-- Adicionar testes automatizados e transformar o app em PWA para uso no celular
+O CuidaPós está hospedado na Vercel, integrada ao repositório GitHub. Novos commits enviados à branch `main` iniciam uma nova implantação automática. Após uma compilação bem-sucedida, a versão de produção é atualizada no mesmo endereço de acesso.
 
-## Créditos e contribuição
+## Próximas etapas
 
-O ponto de partida foi um protótipo visual gerado no [Figma Make](https://www.figma.com/design/AaDTnehJqcoQcWOufzXVWm/Aplicativo-de-Cuidados-P%C3%B3s-Operat%C3%B3rios). A partir dele, desenvolvi a lógica de funcionamento do app: a lógica das telas e o armazenamento dos dados no navegador com `localStorage`, organizado por perfil.
+- Transformar o aplicativo em PWA (Progressive Web App), permitindo instalação em dispositivos móveis.
+- Implementar e validar recursos de acesso offline.
+- Ampliar os conteúdos educativos e os testes automatizados.
+- Avaliar a implementação de autenticação, armazenamento remoto seguro e sincronização entre dispositivos.
+- Avaliar formas seguras de compartilhamento de informações com profissionais de saúde, considerando a LGPD.
 
-Os componentes de interface vêm do [shadcn/ui](https://ui.shadcn.com/) (licença MIT) e as fotos do [Unsplash](https://unsplash.com/), conforme descrito em [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md).
+## Autoria e desenvolvimento
+
+**Desenvolvedor:** [vh-camelo](https://github.com/vh-camelo).
+
+Responsável pelo desenvolvimento e evolução do CuidaPós, incluindo a implementação das interfaces, funcionalidades, regras de negócio, navegação, acessibilidade, armazenamento local, integração com GitHub e publicação na Vercel.
+
+O projeto utiliza bibliotecas, componentes e recursos de terceiros. Seus respectivos direitos, licenças e atribuições devem ser respeitados, conforme o arquivo [`ATTRIBUTIONS.md`](./ATTRIBUTIONS.md). As logomarcas institucionais pertencem às respectivas instituições.
+
+---
+
+**CuidaPós — Informação que cuida!**
