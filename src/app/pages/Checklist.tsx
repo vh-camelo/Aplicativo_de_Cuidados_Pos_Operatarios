@@ -1,8 +1,9 @@
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useBlocker, useBeforeUnload } from "react-router";
 
 import {
   Check,
+  Save,
   Pill,
   Activity,
   Footprints,
@@ -347,45 +348,75 @@ export function Checklist() {
     return generateMedItems(getMedications());
   });
 
-  // Verifica a mudança de dia enquanto a página estiver aberta
+  const snapshot = JSON.stringify({ items, medItems });
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+  const [saveError, setSaveError] = useState("");
+  const hasChanges = snapshot !== savedSnapshot;
+  const blocker = useBlocker(hasChanges);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useBeforeUnload((event) => {
+    if (hasChanges) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (blocker.state === "blocked" && dialog && !dialog.open) {
+      dialog.showModal();
+    } else if (blocker.state !== "blocked" && dialog?.open) {
+      dialog.close();
+    }
+  }, [blocker.state]);
+
+  // Renova o checklist às 02h, inclusive com a página aberta.
+  const resetDay = (day: string) => {
+    const nextItems = defaultItems;
+    const nextMeds = generateMedItems(getMedications());
+    setItems(nextItems);
+    setMedItems(nextMeds);
+    setTodayKey(day);
+    setSavedSnapshot(JSON.stringify({ items: nextItems, medItems: nextMeds }));
+    setSaveError("");
+  };
+
   useEffect(() => {
     const checkDay = () => {
-      const currentDay = getDayKey();
-
-      if (currentDay !== todayKey) {
-        setItems(defaultItems);
-        setMedItems(generateMedItems(getMedications()));
-        setTodayKey(currentDay);
-      }
+      const day = getDayKey();
+      if (day !== todayKey) resetDay(day);
     };
-
-    const interval = window.setInterval(checkDay, 30000);
-
+    const interval = window.setInterval(checkDay, 1000);
     window.addEventListener("focus", checkDay);
-
+    document.addEventListener("visibilitychange", checkDay);
     return () => {
       window.clearInterval(interval);
       window.removeEventListener("focus", checkDay);
+      document.removeEventListener("visibilitychange", checkDay);
     };
   }, [todayKey, profileId]);
 
-  // Salvamento automático
-  useEffect(() => {
-    localStorage.setItem(
-      `${profileId}_checklist_items`,
-      JSON.stringify(items)
-    );
-
-    localStorage.setItem(
-      `${profileId}_checklist_med_items`,
-      JSON.stringify(medItems)
-    );
-
-    localStorage.setItem(
-      `${profileId}_checklist_day`,
-      todayKey
-    );
-  }, [items, medItems, todayKey, profileId]);
+  const saveChanges = (): boolean => {
+    const day = getDayKey();
+    if (day !== todayKey) {
+      resetDay(day);
+      setSaveError("Um novo dia começou. Registre as atividades de hoje.");
+      return false;
+    }
+    try {
+      if (!profileId) throw new Error("Perfil não encontrado");
+      localStorage.setItem(`${profileId}_checklist_items`, JSON.stringify(items));
+      localStorage.setItem(`${profileId}_checklist_med_items`, JSON.stringify(medItems));
+      localStorage.setItem(`${profileId}_checklist_day`, todayKey);
+      setSavedSnapshot(snapshot);
+      setSaveError("");
+      return true;
+    } catch {
+      setSaveError("Não foi possível salvar. Tente novamente.");
+      return false;
+    }
+  };
 
   // Alterna atividade
   const toggleItem = (id: string) => {
@@ -520,6 +551,20 @@ export function Checklist() {
             />
           </div>
 
+        </div>
+
+        {/* Salvamento manual */}
+        <div className="mb-5">
+          <button type="button" disabled={!hasChanges}
+            onClick={saveChanges}
+            className="flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-[#065F46] px-4 py-3 font-semibold text-white disabled:bg-[#DDF2E9] disabled:text-[#065F46]">
+            {hasChanges ? <Save className="h-5 w-5" /> : <Check className="h-5 w-5" />}
+            {hasChanges ? "Salvar alterações" : "Nenhuma alteração pendente"}
+          </button>
+          <p role="status" className={`mt-2 text-center text-xs ${hasChanges ? "text-[#A16207]" : "text-[#047857]"}`}>
+            {hasChanges ? "Você possui alterações não salvas." : "Seu checklist está atualizado."}
+          </p>
+          {saveError && <p role="alert" className="mt-2 text-center text-sm text-[#991B1B]">{saveError}</p>}
         </div>
 
         {/* Progresso diário */}
@@ -958,6 +1003,22 @@ export function Checklist() {
 
       </main>
 
+      <dialog ref={dialogRef} aria-labelledby="checklist-save-title"
+        onCancel={(event) => { event.preventDefault(); if (blocker.state === "blocked") blocker.reset(); }}
+        className="fixed inset-0 m-auto w-[calc(100%-32px)] max-w-sm rounded-2xl border-0 bg-white p-5 shadow-xl backdrop:bg-black/50">
+        <div className="flex flex-col gap-3 text-center">
+          <Save aria-hidden="true" className="mx-auto h-8 w-8 text-[#065F46]" />
+          <h2 id="checklist-save-title" className="text-lg font-bold text-[#12332C]">Deseja salvar as alterações?</h2>
+          <p className="text-sm text-[#64748B]">Você realizou alterações no seu checklist que ainda não foram salvas.</p>
+          {saveError && <p role="alert" className="text-sm text-[#991B1B]">{saveError}</p>}
+          <button type="button" className="rounded-xl bg-[#065F46] p-3 font-semibold text-white"
+            onClick={() => { if (blocker.state === "blocked" && saveChanges()) blocker.proceed(); }}>Salvar e sair</button>
+          <button type="button" className="rounded-xl bg-[#FDE7DF] p-3 font-semibold text-[#B54C38]"
+            onClick={() => { if (blocker.state === "blocked") blocker.proceed(); }}>Sair sem salvar</button>
+          <button type="button" autoFocus className="rounded-xl p-3 font-medium text-[#64748B]"
+            onClick={() => { if (blocker.state === "blocked") blocker.reset(); }}>Continuar no checklist</button>
+        </div>
+      </dialog>
     </div>
   );
 }
