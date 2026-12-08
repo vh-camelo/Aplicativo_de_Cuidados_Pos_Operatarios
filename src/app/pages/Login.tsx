@@ -1,6 +1,12 @@
+
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { Heart, LoaderCircle } from "lucide-react";
+
+// Logomarcas institucionais
+import logoUepa from "../components/assets/logo_uepa.png";
+import logoCapes from "../components/assets/logo_capes.png";
+import logoCipe from "../components/assets/logo_cipe.png"
 
 interface Profile {
   id: string;
@@ -8,7 +14,7 @@ interface Profile {
 }
 
 // Tempo de exibição da tela de abertura
-const SPLASH_DURATION = 2500;
+const SPLASH_DURATION = 5000;
 
 export function Login() {
   const navigate = useNavigate();
@@ -62,11 +68,10 @@ export function Login() {
 
     // Cancela o temporizador ao desmontar a página
     return () => window.clearTimeout(timer);
-
   }, [navigate]);
 
   return (
-    <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-[#043D30] to-[#065F46]">
+    <div className="relative isolate flex min-h-dvh flex-col items-center overflow-hidden bg-gradient-to-br from-[#043D30] to-[#065F46]">
 
       {/* Ondas decorativas */}
       <svg
@@ -89,47 +94,88 @@ export function Login() {
         />
       </svg>
 
-      {/* Identidade visual */}
-      <div className="relative z-10 flex flex-col items-center px-5 text-center">
+      {/* Área principal da tela */}
+      <main className="relative z-10 flex w-full flex-1 flex-col items-center justify-center px-5 py-8">
 
-        {/* Logotipo */}
-        <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-white/10">
-          <Heart
-            className="h-12 w-12 text-white"
-            strokeWidth={1.8}
-          />
+        {/* Identidade visual */}
+        <div className="flex flex-col items-center text-center">
+
+          {/* Logotipo */}
+          <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-white/10">
+            <Heart
+              className="h-12 w-12 text-white"
+              strokeWidth={1.8}
+            />
+          </div>
+
+          {/* Nome do aplicativo */}
+          <h1 className="mt-6 text-4xl font-bold tracking-tight text-white">
+            Cuida
+            <span className="text-[#99E8D5]">
+              Pós
+            </span>
+          </h1>
+
+          {/* Slogan */}
+          <p className="mt-2 text-sm text-[#DDF2E9]">
+            Informação que cuida!
+          </p>
+
+          {/* Detalhe decorativo */}
+          <div className="mt-5 h-1 w-10 rounded-full bg-[#F47765]" />
+
+          {/* Indicador de carregamento */}
+          <div
+            role="status"
+            className="mt-10 flex items-center gap-3 text-sm text-[#DDF2E9]"
+          >
+            <LoaderCircle
+              aria-hidden="true"
+              className="h-5 w-5 animate-spin"
+            />
+
+            <span>Preparando seu aplicativo...</span>
+          </div>
+
         </div>
+      </main>
 
-        {/* Nome do aplicativo */}
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-white">
-          Cuida
-          <span className="text-[#99E8D5]">
-            Pós
-          </span>
-        </h1>
+      {/* Logomarcas institucionais */}
+      <footer
+        aria-label="Instituições vinculadas ao projeto"
+        className="relative z-10 flex w-full shrink-0 justify-center px-4"
+        style={{
+          paddingBottom:
+            "calc(48px + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
+        {/* Contêiner branco das logomarcas */}
+        <div className="flex w-fit max-w-full items-center justify-center gap-4 rounded-2xl bg-white px-4 py-3 min-[360px]:gap-5 min-[360px]:px-5">
 
-        {/* Slogan */}
-        <p className="mt-2 text-sm text-[#DDF2E9]">
-          Informação que cuida!
-        </p>
-
-        {/* Detalhe decorativo */}
-        <div className="mt-5 h-1 w-10 rounded-full bg-[#F47765]" />
-
-        {/* Indicador de carregamento */}
-        <div
-          role="status"
-          className="mt-10 flex items-center gap-3 text-sm text-[#DDF2E9]"
-        >
-          <LoaderCircle
-            aria-hidden="true"
-            className="h-5 w-5 animate-spin"
+          {/* UEPA */}
+          <img
+            src={logoUepa}
+            alt="Universidade do Estado do Pará — UEPA"
+            className="h-14 w-14 shrink-0 object-contain min-[360px]:h-[72px] min-[360px]:w-[72px]"
           />
 
-          <span>Preparando seu aplicativo...</span>
-        </div>
+          {/* CAPES */}
+          <img
+            src={logoCapes}
+            alt="Coordenação de Aperfeiçoamento de Pessoal de Nível Superior — CAPES"
+            className="h-14 w-14 shrink-0 object-contain min-[360px]:h-[72px] min-[360px]:w-[72px]"
+          />
 
-      </div>
+          {/* CIPE */}
+          <img
+            src={logoCipe}
+            alt="CIPE"
+            className="h-14 w-14 shrink-0 object-contain min-[360px]:h-[72px] min-[360px]:w-[72px]"
+          />
+
+        </div>
+      </footer>
+
     </div>
   );
 }
